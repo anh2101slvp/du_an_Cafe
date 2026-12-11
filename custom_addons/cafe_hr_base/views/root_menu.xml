@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu gốc dùng chung cho cả 4 thành viên -->
+    <menuitem id="menu_cafe_hr_root"
+              name="Nhân sự Cà phê"
+              web_icon="hr,static/description/icon.png"
+              sequence="10"/>
+</odoo>
