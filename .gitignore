@@ -1,0 +1,90 @@
+# ==============================================================================
+# .gitignore - Dự án Quản lý Nhân sự Part-time Chuỗi Quán Cà phê (Odoo 17)
+# Công nghệ: Odoo 17 + Python + XML + PostgreSQL 15 + Docker + VS Code
+# Môi trường nhóm: Windows / macOS / Linux
+# ==============================================================================
+
+# --- Python & Odoo Bytecode / Cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.installed.cfg
+*.egg
+build/
+dist/
+eggs/
+.eggs/
+pip-wheel-metadata/
+
+# --- Môi trường ảo & Công cụ kiểm tra Python (nếu cài cục bộ) ---
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Odoo & PostgreSQL (Log, Filestore, Database dump cục bộ) ---
+*.log
+odoo.log*
+.odoo_log
+*.pid
+filestore/
+sessions/
+/pgdata/
+/postgres_data/
+/postgres-data/
+/odoo_data/
+/odoo-data/
+*.dump
+dump.sql
+*.sqlite
+*.sqlite3
+
+# --- Docker & Biến môi trường cục bộ ---
+.env
+.env.*
+!.env.example
+docker-compose.override.yml
+
+# --- IDE & Trình soạn thảo (Visual Studio Code, ...) ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- File tạm & File sinh ra khi merge/backup ---
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# --- Hệ điều hành: Windows ---
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# --- Hệ điều hành: macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# --- Hệ điều hành: Linux ---
+.directory
+.Trash-*
+.fuse_hidden*
+.nfs*
