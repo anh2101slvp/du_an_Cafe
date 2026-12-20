@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models  # type: ignore[import-not-found]
+from odoo import api, fields, models
 
 
 class CafeBranch(models.Model):
