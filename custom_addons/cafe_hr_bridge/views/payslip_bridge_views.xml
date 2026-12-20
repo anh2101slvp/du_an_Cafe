@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_parttime_payslip_form_bridge" model="ir.ui.view">
+        <field name="name">hr.parttime.payslip.form.bridge</field>
+        <field name="model">hr.parttime.payslip</field>
+        <field name="inherit_id" ref="cafe_hr_payslip.view_parttime_payslip_form"/>
+        <field name="arch" type="xml">
+            <!-- Thêm nút lấy dữ liệu ca làm lên thanh header -->
+            <xpath expr="//header/button[@name='action_confirm']" position="before">
+                <button name="action_fetch_shifts"
+                        string="Lấy dữ liệu ca làm"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state != 'draft'"
+                        groups="hr.group_hr_user"/>
+            </xpath>
+
+            <!-- Hiển thị số ca đã tổng hợp được -->
+            <xpath expr="//field[@name='shift_coefficient']" position="after">
+                <field name="shift_count" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
