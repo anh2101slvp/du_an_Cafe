@@ -427,8 +427,52 @@
                 </div>
             </div>
 
+            <!-- XẾP CA NHANH TỪ LỊCH RẢNH ĐÃ DUYỆT -->
             <div class="card">
-                <h2>+ Phân ca làm việc mới</h2>
+                <h2>📋 Lịch rảnh đã duyệt — Xếp ca nhanh</h2>
+                <t t-if="approved_avails">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ngày</th>
+                                <th>Nhân viên</th>
+                                <th>Khung giờ đăng ký</th>
+                                <th>Ghi chú</th>
+                                <th>Thao tác xếp ca</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="approved_avails" t-as="av">
+                                <td t-esc="av.register_date"/>
+                                <td><strong t-esc="av.employee_id.name"/></td>
+                                <td>
+                                    <span class="badge badge-approved" t-esc="slot_labels.get(av.shift_slot, av.shift_slot)"/>
+                                </td>
+                                <td t-esc="av.note or '-'"/>
+                                <td>
+                                    <form method="post" t-attf-action="/cafe-hr/shifts/from-availability/#{av.id}" class="inline-form">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <t t-if="av.shift_slot not in ('morning', 'afternoon', 'evening')">
+                                            <select name="shift_type">
+                                                <t t-foreach="type_labels.items()" t-as="t">
+                                                    <option t-att-value="t[0]" t-esc="t[1]"/>
+                                                </t>
+                                            </select>
+                                        </t>
+                                        <button type="submit" class="btn btn-sm btn-success">+ Xếp ca ngay</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else="">
+                    <p class="empty">Hiện chưa có lịch rảnh nào đã duyệt chờ xếp ca.</p>
+                </t>
+            </div>
+
+            <div class="card">
+                <h2>+ Phân ca làm việc mới (thủ công)</h2>
                 <form method="post" action="/cafe-hr/shifts/create" class="form-grid">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="field">
@@ -509,17 +553,46 @@
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <div class="field">
                         <label>Nhân viên</label>
-                        <select name="employee_id" required="1">
+                        <select name="employee_id" id="employee_id" required="1">
                             <option t-foreach="employees" t-as="e" t-att-value="e.id" t-esc="e.name"/>
                         </select>
                     </div>
-                    <div class="field"><label>Từ ngày</label><input type="date" name="date_start" required="1" t-att-value="today"/></div>
-                    <div class="field"><label>Đến ngày</label><input type="date" name="date_end" required="1" t-att-value="today"/></div>
-                    <div class="field"><label>Tổng giờ</label><input type="number" name="total_hours" step="0.5" value="0"/></div>
-                    <div class="field"><label>Đơn giá giờ</label><input type="number" name="hourly_rate" step="1000" placeholder="Tự lấy từ hồ sơ"/></div>
-                    <div class="field"><label>Hệ số ca</label><input type="number" name="shift_coefficient" step="0.01" value="1.0"/></div>
-                    <div class="field"><label>Thưởng</label><input type="number" name="bonus" step="1000" value="0"/></div>
-                    <div class="field"><label>Phạt</label><input type="number" name="deduction" step="1000" value="0"/></div>
+                    <div class="field">
+                        <label>Từ ngày</label>
+                        <input type="date" name="date_start" id="date_start" required="1" t-att-value="today"/>
+                    </div>
+                    <div class="field">
+                        <label>Đến ngày</label>
+                        <input type="date" name="date_end" id="date_end" required="1" t-att-value="today"/>
+                    </div>
+                    <div class="field">
+                        <label>Số ca hoàn thành</label>
+                        <input type="number" id="shift_count" readonly="readonly" value="0" style="background:#f5f0e8;"/>
+                    </div>
+                    <div class="field">
+                        <label>Tổng giờ</label>
+                        <input type="number" name="total_hours" id="total_hours" step="0.01" value="0" readonly="readonly" style="background:#f5f0e8;"/>
+                    </div>
+                    <div class="field">
+                        <label>Đơn giá giờ</label>
+                        <input type="number" name="hourly_rate" id="hourly_rate" step="1000" value="0" readonly="readonly" style="background:#f5f0e8;"/>
+                    </div>
+                    <div class="field">
+                        <label>Hệ số ca</label>
+                        <input type="number" name="shift_coefficient" id="shift_coefficient" step="0.0001" value="1.0" readonly="readonly" style="background:#f5f0e8;"/>
+                    </div>
+                    <div class="field">
+                        <label>Thưởng</label>
+                        <input type="number" name="bonus" id="bonus" step="1000" value="0"/>
+                    </div>
+                    <div class="field">
+                        <label>Phạt</label>
+                        <input type="number" name="deduction" id="deduction" step="1000" value="0"/>
+                    </div>
+                    <div class="field">
+                        <label>Thực lĩnh tạm tính</label>
+                        <input type="text" id="net_salary_preview" readonly="readonly" value="0 VNĐ" style="background:#dcfce7; font-weight:700; color:#166534;"/>
+                    </div>
                     <div><button type="submit" class="btn btn-primary">Tạo phiếu</button></div>
                 </form>
             </div>
@@ -563,6 +636,78 @@
                     </tbody>
                 </table>
             </div>
+
+            <script type="text/javascript">
+            <![CDATA[
+            (function () {
+                const empEl = document.getElementById('employee_id');
+                const startEl = document.getElementById('date_start');
+                const endEl = document.getElementById('date_end');
+                const countEl = document.getElementById('shift_count');
+                const rateEl = document.getElementById('hourly_rate');
+                const hoursEl = document.getElementById('total_hours');
+                const coeffEl = document.getElementById('shift_coefficient');
+                const bonusEl = document.getElementById('bonus');
+                const dedEl = document.getElementById('deduction');
+                const netEl = document.getElementById('net_salary_preview');
+
+                // Tự đặt Từ ngày = đầu tháng, Đến ngày = cuối tháng hiện tại
+                const now = new Date();
+                const pad = (n) => String(n).padStart(2, '0');
+                const firstDay = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-01';
+                const lastDate = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const lastDay = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(lastDate);
+                if (startEl) startEl.value = firstDay;
+                if (endEl) endEl.value = lastDay;
+
+                function calcNet() {
+                    const hours = parseFloat(hoursEl ? hoursEl.value : 0) || 0;
+                    const rate = parseFloat(rateEl ? rateEl.value : 0) || 0;
+                    const coeff = parseFloat(coeffEl ? coeffEl.value : 1) || 1;
+                    const bonus = parseFloat(bonusEl ? bonusEl.value : 0) || 0;
+                    const ded = parseFloat(dedEl ? dedEl.value : 0) || 0;
+                    const net = (hours * rate * coeff) + bonus - ded;
+                    if (netEl) {
+                        netEl.value = Math.round(net).toLocaleString('vi-VN') + ' VNĐ';
+                    }
+                }
+
+                async function loadShiftSummary() {
+                    const empId = empEl ? empEl.value : '';
+                    const dateStart = startEl ? startEl.value : '';
+                    const dateEnd = endEl ? endEl.value : '';
+                    if (!empId) return;
+
+                    const params = new URLSearchParams({
+                        employee_id: empId,
+                        date_start: dateStart,
+                        date_end: dateEnd,
+                    });
+                    try {
+                        const res = await fetch('/cafe-hr/payslips/preview?' + params.toString());
+                        if (!res.ok) return;
+                        const d = await res.json();
+                        if (countEl) countEl.value = d.shift_count;
+                        if (rateEl) rateEl.value = d.hourly_rate;
+                        if (hoursEl) hoursEl.value = d.total_hours;
+                        if (coeffEl) coeffEl.value = d.shift_coefficient;
+                        calcNet();
+                    } catch (err) {
+                        console.error('Lỗi tải dữ liệu ca làm:', err);
+                    }
+                }
+
+                [empEl, startEl, endEl].forEach(function (el) {
+                    if (el) el.addEventListener('change', loadShiftSummary);
+                });
+                [bonusEl, dedEl].forEach(function (el) {
+                    if (el) el.addEventListener('input', calcNet);
+                });
+
+                loadShiftSummary();
+            })();
+            ]]>
+            </script>
         </t>
     </template>
 
