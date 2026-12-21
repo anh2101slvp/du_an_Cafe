@@ -1,23 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_parttime_payslip_form_bridge" model="ir.ui.view">
         <field name="name">hr.parttime.payslip.form.bridge</field>
         <field name="model">hr.parttime.payslip</field>
         <field name="inherit_id" ref="cafe_hr_payslip.view_parttime_payslip_form"/>
         <field name="arch" type="xml">
-            <!-- Thêm nút lấy dữ liệu ca làm lên thanh header -->
-            <xpath expr="//header/button[@name='action_confirm']" position="before">
+            <xpath expr="//header" position="inside">
                 <button name="action_fetch_shifts"
-                        string="Lấy dữ liệu ca làm"
+                        string="Cập nhật lại dữ liệu ca"
                         type="object"
                         class="btn-secondary"
-                        invisible="state != 'draft'"
-                        groups="hr.group_hr_user"/>
+                        invisible="state != 'draft'"/>
             </xpath>
 
-            <!-- Hiển thị số ca đã tổng hợp được -->
-            <xpath expr="//field[@name='shift_coefficient']" position="after">
+            <xpath expr="//field[@name='total_hours']" position="before">
                 <field name="shift_count" readonly="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='total_hours']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='hourly_rate']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='shift_coefficient']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
             </xpath>
         </field>
     </record>

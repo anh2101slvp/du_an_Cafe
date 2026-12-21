@@ -1,0 +1,16 @@
+<odoo>
+    <record id="view_parttime_availability_form_bridge" model="ir.ui.view">
+        <field name="name">hr.parttime.availability.form.bridge</field>
+        <field name="model">hr.parttime.availability</field>
+        <field name="inherit_id" ref="cafe_hr_availability.view_parttime_availability_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_shift"
+                        string="Tạo ca làm việc"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state != 'approved'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

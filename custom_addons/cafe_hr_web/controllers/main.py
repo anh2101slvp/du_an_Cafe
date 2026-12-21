@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import json
 from urllib.parse import quote
 from odoo import http, fields
 from odoo.http import request
@@ -152,14 +153,74 @@ class CafeHrWebApp(http.Controller):
     @http.route('/cafe-hr/shifts', type='http', auth='user', website=False)
     def shifts_page(self, **kwargs):
         env = request.env
+        Shift = env['hr.parttime.shift'].sudo()
+        Avail = env['hr.parttime.availability'].sudo()
+
+        approved_avails = Avail.search([('state', '=', 'approved')], order='register_date asc, id desc')
+        unscheduled_avails = approved_avails.filtered(
+            lambda av: not Shift.search_count(
+                [
+                    ('employee_id', '=', av.employee_id.id),
+                    ('shift_date', '=', av.register_date),
+                    ('state', '!=', 'cancelled'),
+                ]
+                + ([('shift_type', '=', av.shift_slot)] if av.shift_slot in ('morning', 'afternoon', 'evening') else [])
+            )
+        )
+
         vals = self._base_values('shifts', kwargs)
         vals.update({
             'records': env['hr.parttime.shift'].search([], order='shift_date desc, start_time asc'),
             'employees': env['hr.employee'].search([('active', '=', True)], order='name asc'),
             'type_labels': dict(env['hr.parttime.shift']._fields['shift_type'].selection),
             'state_labels': dict(env['hr.parttime.shift']._fields['state'].selection),
+            'approved_avails': unscheduled_avails,
+            'slot_labels': dict(env['hr.parttime.availability']._fields['shift_slot'].selection),
         })
         return request.render('cafe_hr_web.page_shifts', vals)
+
+    @http.route('/cafe-hr/shifts/from-availability/<int:avail_id>', type='http', auth='user', methods=['POST'], website=False)
+    def shift_create_from_availability(self, avail_id, **post):
+        av = request.env['hr.parttime.availability'].sudo().browse(avail_id)
+        if not av.exists():
+            return self._redirect_with_msg('/cafe-hr/shifts', err='Không tìm thấy lịch rảnh này!')
+        if av.state != 'approved':
+            return self._redirect_with_msg('/cafe-hr/shifts', err='Chỉ có thể xếp ca từ lịch rảnh đã duyệt!')
+
+        defaults = {
+            'morning': (7.0, 12.0, 1.0),
+            'afternoon': (12.0, 17.0, 1.0),
+            'evening': (17.0, 22.5, 1.2),
+        }
+        chosen_type = post.get('shift_type')
+        if chosen_type not in defaults:
+            chosen_type = av.shift_slot if av.shift_slot in defaults else 'morning'
+        s_def, e_def, c_def = defaults[chosen_type]
+
+        vals = {
+            'employee_id': av.employee_id.id,
+            'shift_date': av.register_date,
+            'shift_type': chosen_type,
+            'start_time': s_def,
+            'end_time': e_def,
+            'shift_coefficient': c_def,
+            'note': av.note or '',
+        }
+        if 'availability_id' in request.env['hr.parttime.shift']._fields:
+            vals['availability_id'] = av.id
+
+        try:
+            request.env['hr.parttime.shift'].sudo().create(vals)
+            type_labels = dict(request.env['hr.parttime.shift']._fields['shift_type'].selection)
+            label = type_labels.get(chosen_type, chosen_type)
+            return self._redirect_with_msg(
+                '/cafe-hr/shifts',
+                msg=f'Đã xếp {label} cho {av.employee_id.name} ngày {av.register_date}!'
+            )
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=str(e))
 
     @http.route('/cafe-hr/shifts/create', type='http', auth='user', methods=['POST'], website=False)
     def shift_create(self, **post):
@@ -260,3 +321,47 @@ class CafeHrWebApp(http.Controller):
             return self._redirect_with_msg('/cafe-hr/payslips', err=e.args[0])
         except Exception as e:
             return self._redirect_with_msg('/cafe-hr/payslips', err=str(e))
+
+
+class CafeHrWebPreview(http.Controller):
+
+    @http.route('/cafe-hr/payslips/preview', type='http', auth='user', methods=['GET'], csrf=False)
+    def preview_payslip_data(self, employee_id=None, date_start=None, date_end=None, **kw):
+        """API trả về đơn giá, số ca hoàn thành, tổng giờ và hệ số gia quyền."""
+        data = {
+            'hourly_rate': 0.0,
+            'total_hours': 0.0,
+            'shift_coefficient': 1.0,
+            'shift_count': 0,
+            'base_salary': 0.0,
+        }
+        try:
+            emp_id = int(employee_id) if employee_id else 0
+        except (ValueError, TypeError):
+            emp_id = 0
+
+        if emp_id:
+            emp = request.env['hr.employee'].sudo().browse(emp_id)
+            if emp.exists():
+                data['hourly_rate'] = emp.hourly_wage or 0.0
+
+        if emp_id and date_start and date_end:
+            shifts = request.env['hr.parttime.shift'].sudo().search([
+                ('employee_id', '=', emp_id),
+                ('shift_date', '>=', date_start),
+                ('shift_date', '<=', date_end),
+                ('state', '=', 'done'),
+            ])
+            total_hours = sum(shifts.mapped('duration_hours'))
+            weighted = sum(s.duration_hours * s.shift_coefficient for s in shifts)
+            coeff = (weighted / total_hours) if total_hours else 1.0
+
+            data['shift_count'] = len(shifts)
+            data['total_hours'] = round(total_hours, 2)
+            data['shift_coefficient'] = round(coeff, 4)
+            data['base_salary'] = round(total_hours * data['hourly_rate'] * coeff, 0)
+
+        return request.make_response(
+            json.dumps(data),
+            headers=[('Content-Type', 'application/json')],
+        )

@@ -1,0 +1,12 @@
+<odoo>
+    <record id="view_parttime_shift_form_bridge" model="ir.ui.view">
+        <field name="name">hr.parttime.shift.form.bridge</field>
+        <field name="model">hr.parttime.shift</field>
+        <field name="inherit_id" ref="cafe_hr_shift.view_parttime_shift_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='employee_id']" position="before">
+                <field name="availability_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
