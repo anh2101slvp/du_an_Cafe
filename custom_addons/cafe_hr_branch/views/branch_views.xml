@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 1. Tree View: Danh sách Chi nhánh -->
     <record id="view_cafe_branch_tree" model="ir.ui.view">
         <field name="name">hr.cafe.branch.tree</field>
         <field name="model">hr.cafe.branch</field>
@@ -16,7 +15,6 @@
         </field>
     </record>
 
-    <!-- 2. Form View: Chi tiết Chi nhánh -->
     <record id="view_cafe_branch_form" model="ir.ui.view">
         <field name="name">hr.cafe.branch.form</field>
         <field name="model">hr.cafe.branch</field>
@@ -58,7 +56,6 @@
         </field>
     </record>
 
-    <!-- 3. Kế thừa Form View Hồ sơ Nhân viên có sẵn bằng XPath -->
     <record id="view_employee_form_inherit_cafe" model="ir.ui.view">
         <field name="name">hr.employee.form.inherit.cafe</field>
         <field name="model">hr.employee</field>
@@ -72,7 +69,6 @@
         </field>
     </record>
 
-    <!-- 4. Action & Menu gắn vào Module gốc cafe_hr_base -->
     <record id="action_cafe_branch" model="ir.actions.act_window">
         <field name="name">Chi nhánh Quán</field>
         <field name="res_model">hr.cafe.branch</field>
