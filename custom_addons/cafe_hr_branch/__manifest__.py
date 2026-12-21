@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Quản lý Chi nhánh & Hồ sơ Nhân viên Cà phê',
     'version': '17.0.1.0.0',
