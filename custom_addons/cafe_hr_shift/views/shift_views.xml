@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Tree View: Danh sách ca làm việc -->
+    <record id="view_parttime_shift_tree" model="ir.ui.view">
+        <field name="name">hr.parttime.shift.tree</field>
+        <field name="model">hr.parttime.shift</field>
+        <field name="arch" type="xml">
+            <tree string="Danh sách Ca làm việc">
+                <field name="shift_date"/>
+                <field name="employee_id"/>
+                <field name="shift_type"/>
+                <field name="start_time" widget="float_time"/>
+                <field name="end_time" widget="float_time"/>
+                <field name="duration_hours" sum="Tổng số giờ"/>
+                <field name="shift_coefficient"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'draft'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- 2. Form View: Chi tiết & Luồng duyệt ca -->
+    <record id="view_parttime_shift_form" model="ir.ui.view">
+        <field name="name">hr.parttime.shift.form</field>
+        <field name="model">hr.parttime.shift</field>
+        <field name="arch" type="xml">
+            <form string="Ca làm việc">
+                <header>
+                    <button name="action_confirm" string="Duyệt ca" type="object"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="hr.group_hr_user"/>
+                    <button name="action_done" string="Hoàn thành" type="object"
+                            class="btn-success" invisible="state != 'confirmed'"
+                            groups="hr.group_hr_user"/>
+                    <button name="action_cancel" string="Hủy ca" type="object"
+                            class="btn-danger" invisible="state not in ('draft', 'confirmed')"
+                            groups="hr.group_hr_user"/>
+                    <button name="action_reset_draft" string="Đưa về Nháp" type="object"
+                            invisible="state != 'cancelled'"
+                            groups="hr.group_hr_user"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Thông tin phân ca">
+                            <field name="employee_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="shift_date" readonly="state in ('done', 'cancelled')"/>
+                            <field name="shift_type" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                        <group string="Thời gian &amp; Hệ số">
+                            <field name="start_time" widget="float_time" readonly="state in ('done', 'cancelled')"/>
+                            <field name="end_time" widget="float_time" readonly="state in ('done', 'cancelled')"/>
+                            <field name="duration_hours"/>
+                            <field name="shift_coefficient" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <group string="Ghi chú">
+                        <field name="note" nolabel="1" placeholder="Ghi chú thêm cho ca làm việc..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. Calendar View: Lịch phân ca trực quan theo tuần/tháng -->
+    <record id="view_parttime_shift_calendar" model="ir.ui.view">
+        <field name="name">hr.parttime.shift.calendar</field>
+        <field name="model">hr.parttime.shift</field>
+        <field name="arch" type="xml">
+            <calendar string="Lịch phân ca"
+                      date_start="start_datetime"
+                      date_stop="stop_datetime"
+                      color="employee_id"
+                      mode="week">
+                <field name="employee_id"/>
+                <field name="shift_type"/>
+                <field name="duration_hours"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- 4. Search View: Tìm kiếm & Nhóm dữ liệu -->
+    <record id="view_parttime_shift_search" model="ir.ui.view">
+        <field name="name">hr.parttime.shift.search</field>
+        <field name="model">hr.parttime.shift</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Ca làm việc">
+                <field name="employee_id"/>
+                <field name="shift_date"/>
+                <filter string="Nháp" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đã duyệt" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Hoàn thành" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Nhóm theo">
+                    <filter string="Nhân viên" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Ngày làm" name="group_date" context="{'group_by': 'shift_date'}"/>
+                    <filter string="Khung ca" name="group_shift_type" context="{'group_by': 'shift_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 5. Action & Menu gắn vào Module gốc cafe_hr_base -->
+    <record id="action_parttime_shift" model="ir.actions.act_window">
+        <field name="name">Xếp ca làm việc</field>
+        <field name="res_model">hr.parttime.shift</field>
+        <field name="view_mode">calendar,tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo ca làm việc đầu tiên cho nhân viên quán!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_parttime_shift"
+              name="Xếp ca làm việc"
+              parent="cafe_hr_base.menu_cafe_hr_root"
+              action="action_parttime_shift"
+              sequence="30"/>
+</odoo>

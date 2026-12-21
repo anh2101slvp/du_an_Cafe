@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- LAYOUT CHUNG CHO TOÀN BỘ WEB APP -->
+    <template id="app_layout" name="Cafe HR App Layout">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <title>CafeHR — Quản lý Nhân sự Chuỗi Cà phê</title>
+                <style>
+                    * { box-sizing: border-box; margin: 0; padding: 0; }
+                    body {
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                        background: #f6f3ee;
+                        color: #2b2118;
+                        display: flex;
+                        min-height: 100vh;
+                    }
+                    .sidebar {
+                        width: 245px;
+                        background: #2f1d12;
+                        color: #f3eae1;
+                        display: flex;
+                        flex-direction: column;
+                        padding: 20px 14px;
+                        flex-shrink: 0;
+                    }
+                    .brand {
+                        font-size: 20px;
+                        font-weight: 800;
+                        letter-spacing: 0.3px;
+                        padding: 6px 12px 18px;
+                        border-bottom: 1px solid #4a3121;
+                        margin-bottom: 14px;
+                        color: #f4c089;
+                    }
+                    .brand small { display: block; font-size: 11px; color: #c7b19e; font-weight: 400; margin-top: 2px; }
+                    .nav a {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        color: #e6d7c8;
+                        text-decoration: none;
+                        padding: 10px 12px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 500;
+                        margin-bottom: 4px;
+                        transition: background 0.15s;
+                    }
+                    .nav a:hover { background: #442b1b; color: #fff; }
+                    .nav a.active { background: #b5763c; color: #fff; font-weight: 600; }
+                    .sidebar-footer {
+                        margin-top: auto;
+                        padding-top: 14px;
+                        border-top: 1px solid #4a3121;
+                        font-size: 12.5px;
+                    }
+                    .sidebar-footer a {
+                        display: block;
+                        color: #e6d7c8;
+                        text-decoration: none;
+                        padding: 8px 10px;
+                        border-radius: 6px;
+                        background: #442b1b;
+                        text-align: center;
+                        margin-top: 8px;
+                    }
+                    .main { flex: 1; padding: 26px 30px; overflow-x: hidden; }
+                    .topbar {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 20px;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                    }
+                    .topbar h1 { font-size: 24px; color: #2f1d12; }
+                    .topbar .sub { font-size: 13px; color: #78695e; }
+                    .alert {
+                        padding: 12px 16px;
+                        border-radius: 8px;
+                        margin-bottom: 18px;
+                        font-size: 14px;
+                        font-weight: 500;
+                    }
+                    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+                    .alert-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+                    .kpi-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+                        gap: 16px;
+                        margin-bottom: 22px;
+                    }
+                    .kpi {
+                        background: #fff;
+                        border-radius: 12px;
+                        padding: 18px 20px;
+                        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+                        border-top: 4px solid #b5763c;
+                    }
+                    .kpi .label { font-size: 12.5px; color: #78695e; }
+                    .kpi .value { font-size: 26px; font-weight: 800; color: #2f1d12; margin-top: 4px; }
+                    .card {
+                        background: #fff;
+                        border-radius: 12px;
+                        padding: 20px;
+                        margin-bottom: 20px;
+                        box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+                        overflow-x: auto;
+                    }
+                    .card h2 {
+                        font-size: 16px;
+                        color: #2f1d12;
+                        margin-bottom: 14px;
+                        padding-bottom: 8px;
+                        border-bottom: 2px solid #f2e8dc;
+                    }
+                    .form-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+                        gap: 12px;
+                        align-items: end;
+                    }
+                    .field label {
+                        display: block;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #5c4938;
+                        margin-bottom: 4px;
+                    }
+                    .field input, .field select {
+                        width: 100%;
+                        padding: 8px 10px;
+                        border: 1px solid #d7cabd;
+                        border-radius: 6px;
+                        font-size: 13.5px;
+                        background: #fff;
+                    }
+                    .btn {
+                        border: none;
+                        border-radius: 6px;
+                        padding: 8px 14px;
+                        font-size: 13px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        text-decoration: none;
+                        display: inline-block;
+                    }
+                    .btn-sm { padding: 5px 9px; font-size: 12px; }
+                    .btn-primary { background: #8b5a2b; color: #fff; }
+                    .btn-primary:hover { background: #6f451f; }
+                    .btn-success { background: #16a34a; color: #fff; }
+                    .btn-info { background: #2563eb; color: #fff; }
+                    .btn-danger { background: #dc2626; color: #fff; }
+                    .btn-muted { background: #e5e7eb; color: #374151; }
+                    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+                    th, td { padding: 10px 10px; border-bottom: 1px solid #f0e8df; text-align: left; vertical-align: middle; }
+                    th { background: #faf6f1; color: #5c4938; font-weight: 600; }
+                    .actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+                    .actions form { display: inline; }
+                    .badge { padding: 3px 9px; border-radius: 12px; font-size: 11.5px; font-weight: 600; display: inline-block; }
+                    .badge-draft { background: #e5e7eb; color: #374151; }
+                    .badge-submitted, .badge-confirmed { background: #dbeafe; color: #1e40af; }
+                    .badge-approved, .badge-done, .badge-paid { background: #dcfce7; color: #166534; }
+                    .badge-rejected, .badge-cancelled { background: #fee2e2; color: #991b1b; }
+                    .inline-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+                    .inline-form select, .inline-form input { padding: 5px 7px; font-size: 12.5px; border: 1px solid #d7cabd; border-radius: 5px; }
+                    .empty { color: #8c7f74; font-style: italic; font-size: 13.5px; padding: 8px 0; }
+                    @media (max-width: 820px) {
+                        body { flex-direction: column; }
+                        .sidebar { width: 100%; }
+                    }
+                </style>
+            </head>
+            <body>
+                <aside class="sidebar">
+                    <div class="brand">
+                        ☕ CafeHR
+                        <small>Quản lý Nhân sự Chuỗi Cà phê</small>
+                    </div>
+                    <nav class="nav">
+                        <a href="/cafe-hr" t-att-class="'active' if active_tab == 'dashboard' else ''">📊 Tổng quan</a>
+                        <a href="/cafe-hr/branches" t-att-class="'active' if active_tab == 'branches' else ''">🏪 Chi nhánh &amp; Nhân viên</a>
+                        <a href="/cafe-hr/availability" t-att-class="'active' if active_tab == 'availability' else ''">📝 Đăng ký Lịch rảnh</a>
+                        <a href="/cafe-hr/shifts" t-att-class="'active' if active_tab == 'shifts' else ''">📅 Xếp ca làm việc</a>
+                        <a href="/cafe-hr/payslips" t-att-class="'active' if active_tab == 'payslips' else ''">💰 Phiếu lương Ca</a>
+                    </nav>
+                    <div class="sidebar-footer">
+                        <div>👤 <t t-esc="user_name"/></div>
+                        <div style="color:#c7b19e; margin-top:2px;">📅 <t t-esc="today"/></div>
+                        <a href="/web">← Trang quản trị Odoo</a>
+                    </div>
+                </aside>
+
+                <main class="main">
+                    <t t-if="msg">
+                        <div class="alert alert-ok">✅ <t t-esc="msg"/></div>
+                    </t>
+                    <t t-if="err">
+                        <div class="alert alert-err">⚠️ <t t-esc="err"/></div>
+                    </t>
+                    <t t-raw="0"/>
+                </main>
+            </body>
+        </html>
+    </template>
+
+    <!-- 1. TỔNG QUAN -->
+    <template id="page_dashboard" name="Dashboard CafeHR">
+        <t t-call="cafe_hr_web.app_layout">
+            <div class="topbar">
+                <div>
+                    <h1>Tổng quan Hệ thống</h1>
+                    <div class="sub">Theo dõi nhanh hoạt động chuỗi quán cà phê ngày <t t-esc="today"/></div>
+                </div>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi"><div class="label">Chi nhánh hoạt động</div><div class="value"><t t-esc="branch_count"/></div></div>
+                <div class="kpi"><div class="label">Tổng nhân viên</div><div class="value"><t t-esc="employee_count"/></div></div>
+                <div class="kpi"><div class="label">Lịch rảnh chờ duyệt</div><div class="value"><t t-esc="pending_avail_count"/></div></div>
+                <div class="kpi"><div class="label">Ca làm hôm nay</div><div class="value"><t t-esc="today_shift_count"/></div></div>
+                <div class="kpi"><div class="label">Tổng quỹ lương (VNĐ)</div><div class="value"><t t-esc="'{:,.0f}'.format(total_net_salary)"/></div></div>
+            </div>
+
+            <div class="card">
+                <h2>Ca làm việc hôm nay</h2>
+                <t t-if="today_shifts">
+                    <table>
+                        <thead><tr><th>Nhân viên</th><th>Ca</th><th>Giờ</th><th>Trạng thái</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="today_shifts" t-as="s">
+                                <td><strong t-esc="s.employee_id.name"/></td>
+                                <td t-esc="shift_type_labels.get(s.shift_type, s.shift_type)"/>
+                                <td><t t-esc="s.start_time"/>h - <t t-esc="s.end_time"/>h</td>
+                                <td><span t-attf-class="badge badge-#{s.state}" t-esc="shift_state_labels.get(s.state, s.state)"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else=""><p class="empty">Hôm nay chưa có ca làm nào. <a href="/cafe-hr/shifts">Xếp ca ngay →</a></p></t>
+            </div>
+
+            <div class="card">
+                <h2>Lịch rảnh chờ duyệt</h2>
+                <t t-if="pending_avails">
+                    <table>
+                        <thead><tr><th>Ngày</th><th>Nhân viên</th><th>Khung giờ</th><th>Thao tác</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="pending_avails" t-as="av">
+                                <td t-esc="av.register_date"/>
+                                <td t-esc="av.employee_id.name"/>
+                                <td t-esc="slot_labels.get(av.shift_slot, av.shift_slot)"/>
+                                <td><a class="btn btn-sm btn-info" href="/cafe-hr/availability">Xem &amp; Duyệt</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-else=""><p class="empty">Không có lịch rảnh nào đang chờ duyệt.</p></t>
+            </div>
+        </t>
+    </template>
+
+    <!-- 2. CHI NHÁNH & NHÂN VIÊN (TV1) -->
+    <template id="page_branches" name="Chi nhánh &amp; Nhân viên">
+        <t t-call="cafe_hr_web.app_layout">
+            <div class="topbar">
+                <div>
+                    <h1>Chi nhánh &amp; Hồ sơ Nhân viên</h1>
+                    <div class="sub">Module Thành viên 1 — <code>cafe_hr_branch</code></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>+ Thêm chi nhánh mới</h2>
+                <form method="post" action="/cafe-hr/branches/create" class="form-grid">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="field"><label>Mã CN</label><input name="code" required="1" placeholder="CN01"/></div>
+                    <div class="field"><label>Tên chi nhánh</label><input name="name" required="1" placeholder="Cơ sở Cầu Giấy"/></div>
+                    <div class="field"><label>Địa chỉ</label><input name="address" required="1" placeholder="123 Xuân Thủy..."/></div>
+                    <div class="field"><label>SĐT</label><input name="phone" placeholder="0901234567"/></div>
+                    <div class="field">
+                        <label>Quản lý</label>
+                        <select name="manager_id">
+                            <option value="">-- Chọn --</option>
+                            <option t-foreach="employees" t-as="e" t-att-value="e.id" t-esc="e.name"/>
+                        </select>
+                    </div>
+                    <div><button type="submit" class="btn btn-primary">Lưu chi nhánh</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách Chi nhánh</h2>
+                <table>
+                    <thead><tr><th>Mã</th><th>Tên chi nhánh</th><th>Địa chỉ</th><th>SĐT</th><th>Nhân sự</th><th>Xóa</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="branches" t-as="b">
+                            <td><strong t-esc="b.code"/></td>
+                            <td t-esc="b.name"/>
+                            <td t-esc="b.address"/>
+                            <td t-esc="b.phone or '-'"/>
+                            <td t-esc="b.employee_count"/>
+                            <td>
+                                <form method="post" t-attf-action="/cafe-hr/branches/delete/#{b.id}" onsubmit="return confirm('Xóa chi nhánh này?');">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Cập nhật nhanh Chi nhánh, Vị trí &amp; Lương giờ nhân viên</h2>
+                <table>
+                    <thead><tr><th>Nhân viên</th><th>Phân công tại quán</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="employees" t-as="e">
+                            <td><strong t-esc="e.name"/></td>
+                            <td>
+                                <form method="post" t-attf-action="/cafe-hr/employees/update/#{e.id}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <select name="cafe_branch_id">
+                                        <option value="">-- Chi nhánh --</option>
+                                        <option t-foreach="branches" t-as="b" t-att-value="b.id"
+                                                t-att-selected="'selected' if e.cafe_branch_id.id == b.id else None" t-esc="b.name"/>
+                                    </select>
+                                    <select name="cafe_position">
+                                        <t t-foreach="pos_labels.items()" t-as="p">
+                                            <option t-att-value="p[0]" t-att-selected="'selected' if e.cafe_position == p[0] else None" t-esc="p[1]"/>
+                                        </t>
+                                    </select>
+                                    <input type="number" name="hourly_wage" step="1000" min="0" style="width:110px;" t-att-value="int(e.hourly_wage or 0)"/>
+                                    <button type="submit" class="btn btn-sm btn-success">Lưu</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- 3. ĐĂNG KÝ LỊCH RẢNH (TV2) -->
+    <template id="page_availability" name="Đăng ký Lịch rảnh">
+        <t t-call="cafe_hr_web.app_layout">
+            <div class="topbar">
+                <div>
+                    <h1>Đăng ký Lịch rảnh Part-time</h1>
+                    <div class="sub">Module Thành viên 2 — <code>cafe_hr_availability</code></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>+ Đăng ký lịch rảnh mới</h2>
+                <form method="post" action="/cafe-hr/availability/create" class="form-grid">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="field">
+                        <label>Nhân viên</label>
+                        <select name="employee_id" required="1">
+                            <option t-foreach="employees" t-as="e" t-att-value="e.id" t-esc="e.name"/>
+                        </select>
+                    </div>
+                    <div class="field"><label>Ngày đăng ký</label><input type="date" name="register_date" required="1" t-att-value="today"/></div>
+                    <div class="field">
+                        <label>Khung giờ rảnh</label>
+                        <select name="shift_slot" required="1">
+                            <t t-foreach="slot_labels.items()" t-as="sl">
+                                <option t-att-value="sl[0]" t-esc="sl[1]"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="field"><label>Ghi chú</label><input name="note" placeholder="VD: rảnh sau tiết 3"/></div>
+                    <div><button type="submit" class="btn btn-primary">Tạo phiếu</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách phiếu đăng ký lịch rảnh</h2>
+                <table>
+                    <thead><tr><th>Ngày</th><th>Nhân viên</th><th>Khung giờ</th><th>Ghi chú</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="records" t-as="r">
+                            <td t-esc="r.register_date"/>
+                            <td><strong t-esc="r.employee_id.name"/></td>
+                            <td t-esc="slot_labels.get(r.shift_slot, r.shift_slot)"/>
+                            <td t-esc="r.note or '-'"/>
+                            <td><span t-attf-class="badge badge-#{r.state}" t-esc="state_labels.get(r.state, r.state)"/></td>
+                            <td class="actions">
+                                <form t-if="r.state == 'draft'" method="post" t-attf-action="/cafe-hr/availability/action/#{r.id}/submit">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-info">Gửi duyệt</button>
+                                </form>
+                                <form t-if="r.state == 'submitted' and is_manager" method="post" t-attf-action="/cafe-hr/availability/action/#{r.id}/approve">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-success">Duyệt</button>
+                                </form>
+                                <form t-if="r.state == 'submitted' and is_manager" method="post" t-attf-action="/cafe-hr/availability/action/#{r.id}/reject">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">Từ chối</button>
+                                </form>
+                                <form t-if="r.state in ('submitted', 'rejected')" method="post" t-attf-action="/cafe-hr/availability/action/#{r.id}/draft">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-muted">Về Nháp</button>
+                                </form>
+                                <form t-if="is_manager" method="post" t-attf-action="/cafe-hr/availability/action/#{r.id}/delete" onsubmit="return confirm('Xóa phiếu này?');">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- 4. XẾP CA LÀM VIỆC (TV3) -->
+    <template id="page_shifts" name="Xếp ca làm việc">
+        <t t-call="cafe_hr_web.app_layout">
+            <div class="topbar">
+                <div>
+                    <h1>Xếp Ca làm việc</h1>
+                    <div class="sub">Module Thành viên 3 — <code>cafe_hr_shift</code> (tự động chặn xếp trùng ca)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>+ Phân ca làm việc mới</h2>
+                <form method="post" action="/cafe-hr/shifts/create" class="form-grid">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="field">
+                        <label>Nhân viên</label>
+                        <select name="employee_id" required="1">
+                            <option t-foreach="employees" t-as="e" t-att-value="e.id" t-esc="e.name"/>
+                        </select>
+                    </div>
+                    <div class="field"><label>Ngày làm</label><input type="date" name="shift_date" required="1" t-att-value="today"/></div>
+                    <div class="field">
+                        <label>Khung ca</label>
+                        <select name="shift_type" required="1">
+                            <t t-foreach="type_labels.items()" t-as="t">
+                                <option t-att-value="t[0]" t-esc="t[1]"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="field"><label>Hệ số (tùy chọn)</label><input type="number" name="shift_coefficient" step="0.1" placeholder="1.0 / 1.2"/></div>
+                    <div class="field"><label>Ghi chú</label><input name="note" placeholder="Ghi chú ca..."/></div>
+                    <div><button type="submit" class="btn btn-primary">Xếp ca</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách Ca làm việc</h2>
+                <table>
+                    <thead><tr><th>Ngày</th><th>Nhân viên</th><th>Khung ca</th><th>Số giờ</th><th>Hệ số</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="records" t-as="r">
+                            <td t-esc="r.shift_date"/>
+                            <td><strong t-esc="r.employee_id.name"/></td>
+                            <td t-esc="type_labels.get(r.shift_type, r.shift_type)"/>
+                            <td t-esc="r.duration_hours"/>
+                            <td t-esc="r.shift_coefficient"/>
+                            <td><span t-attf-class="badge badge-#{r.state}" t-esc="state_labels.get(r.state, r.state)"/></td>
+                            <td class="actions">
+                                <form t-if="r.state == 'draft'" method="post" t-attf-action="/cafe-hr/shifts/action/#{r.id}/confirm">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-info">Duyệt</button>
+                                </form>
+                                <form t-if="r.state == 'confirmed'" method="post" t-attf-action="/cafe-hr/shifts/action/#{r.id}/done">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-success">Hoàn thành</button>
+                                </form>
+                                <form t-if="r.state in ('draft', 'confirmed')" method="post" t-attf-action="/cafe-hr/shifts/action/#{r.id}/cancel">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-muted">Hủy</button>
+                                </form>
+                                <form t-if="r.state == 'cancelled'" method="post" t-attf-action="/cafe-hr/shifts/action/#{r.id}/draft">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-muted">Về Nháp</button>
+                                </form>
+                                <form method="post" t-attf-action="/cafe-hr/shifts/action/#{r.id}/delete" onsubmit="return confirm('Xóa ca làm này?');">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- 5. PHIẾU LƯƠNG CA (TV4 + BRIDGE) -->
+    <template id="page_payslips" name="Phiếu lương Ca">
+        <t t-call="cafe_hr_web.app_layout">
+            <div class="topbar">
+                <div>
+                    <h1>Phiếu lương Ca Part-time</h1>
+                    <div class="sub">Module Thành viên 4 — <code>cafe_hr_payslip</code><t t-if="has_bridge"> + <code>cafe_hr_bridge</code></t></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>+ Tạo phiếu lương mới</h2>
+                <form method="post" action="/cafe-hr/payslips/create" class="form-grid">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="field">
+                        <label>Nhân viên</label>
+                        <select name="employee_id" required="1">
+                            <option t-foreach="employees" t-as="e" t-att-value="e.id" t-esc="e.name"/>
+                        </select>
+                    </div>
+                    <div class="field"><label>Từ ngày</label><input type="date" name="date_start" required="1" t-att-value="today"/></div>
+                    <div class="field"><label>Đến ngày</label><input type="date" name="date_end" required="1" t-att-value="today"/></div>
+                    <div class="field"><label>Tổng giờ</label><input type="number" name="total_hours" step="0.5" value="0"/></div>
+                    <div class="field"><label>Đơn giá giờ</label><input type="number" name="hourly_rate" step="1000" placeholder="Tự lấy từ hồ sơ"/></div>
+                    <div class="field"><label>Hệ số ca</label><input type="number" name="shift_coefficient" step="0.01" value="1.0"/></div>
+                    <div class="field"><label>Thưởng</label><input type="number" name="bonus" step="1000" value="0"/></div>
+                    <div class="field"><label>Phạt</label><input type="number" name="deduction" step="1000" value="0"/></div>
+                    <div><button type="submit" class="btn btn-primary">Tạo phiếu</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Danh sách Phiếu lương</h2>
+                <table>
+                    <thead><tr><th>Nhân viên</th><th>Kỳ lương</th><th>Giờ</th><th>Đơn giá</th><th>Hệ số</th><th>Thực lĩnh (VNĐ)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="records" t-as="p">
+                            <td><strong t-esc="p.employee_id.name"/></td>
+                            <td><t t-esc="p.date_start"/> → <t t-esc="p.date_end"/></td>
+                            <td t-esc="p.total_hours"/>
+                            <td t-esc="'{:,.0f}'.format(p.hourly_rate)"/>
+                            <td t-esc="p.shift_coefficient"/>
+                            <td><strong t-esc="'{:,.0f}'.format(p.net_salary)"/></td>
+                            <td><span t-attf-class="badge badge-#{p.state}" t-esc="state_labels.get(p.state, p.state)"/></td>
+                            <td class="actions">
+                                <form t-if="p.state == 'draft' and has_bridge" method="post" t-attf-action="/cafe-hr/payslips/action/#{p.id}/fetch">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-muted">Lấy ca</button>
+                                </form>
+                                <form t-if="p.state == 'draft'" method="post" t-attf-action="/cafe-hr/payslips/action/#{p.id}/confirm">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-info">Chốt lương</button>
+                                </form>
+                                <form t-if="p.state == 'confirmed'" method="post" t-attf-action="/cafe-hr/payslips/action/#{p.id}/paid">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-success">Đã trả</button>
+                                </form>
+                                <form t-if="p.state == 'confirmed'" method="post" t-attf-action="/cafe-hr/payslips/action/#{p.id}/draft">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-muted">Về Nháp</button>
+                                </form>
+                                <form method="post" t-attf-action="/cafe-hr/payslips/action/#{p.id}/delete" onsubmit="return confirm('Xóa phiếu lương này?');">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- Menu mở nhanh từ Odoo -->
+    <record id="action_open_cafe_hr_web" model="ir.actions.act_url">
+        <field name="name">Mở Web App CafeHR</field>
+        <field name="url">/cafe-hr</field>
+        <field name="target">self</field>
+    </record>
+
+    <menuitem id="menu_cafe_hr_web"
+              name="Mở Web App CafeHR"
+              parent="cafe_hr_base.menu_cafe_hr_root"
+              action="action_open_cafe_hr_web"
+              sequence="5"/>
+</odoo>

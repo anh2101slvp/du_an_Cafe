@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Tree View: Danh sách Chi nhánh -->
+    <record id="view_cafe_branch_tree" model="ir.ui.view">
+        <field name="name">hr.cafe.branch.tree</field>
+        <field name="model">hr.cafe.branch</field>
+        <field name="arch" type="xml">
+            <tree string="Danh sách Chi nhánh">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="address"/>
+                <field name="phone"/>
+                <field name="manager_id"/>
+                <field name="employee_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- 2. Form View: Chi tiết Chi nhánh -->
+    <record id="view_cafe_branch_form" model="ir.ui.view">
+        <field name="name">hr.cafe.branch.form</field>
+        <field name="model">hr.cafe.branch</field>
+        <field name="arch" type="xml">
+            <form string="Chi nhánh Quán Cà phê">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tên chi nhánh"/>
+                        <h1>
+                            <field name="name" placeholder="VD: Cơ sở 1 - Đại học Công nghiệp"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Thông tin cơ sở">
+                            <field name="code" placeholder="VD: CN01"/>
+                            <field name="address"/>
+                            <field name="phone"/>
+                        </group>
+                        <group string="Quản lý &amp; Nhân sự">
+                            <field name="manager_id"/>
+                            <field name="employee_count"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Danh sách nhân viên tại quán">
+                            <field name="employee_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="cafe_position"/>
+                                    <field name="hourly_wage"/>
+                                    <field name="work_phone"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. Kế thừa Form View Hồ sơ Nhân viên có sẵn bằng XPath -->
+    <record id="view_employee_form_inherit_cafe" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.cafe</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="cafe_branch_id"/>
+                <field name="cafe_position"/>
+                <field name="hourly_wage"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 4. Action & Menu gắn vào Module gốc cafe_hr_base -->
+    <record id="action_cafe_branch" model="ir.actions.act_window">
+        <field name="name">Chi nhánh Quán</field>
+        <field name="res_model">hr.cafe.branch</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo chi nhánh quán cà phê / trà sữa đầu tiên của chuỗi!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cafe_branch"
+              name="Chi nhánh Quán"
+              parent="cafe_hr_base.menu_cafe_hr_root"
+              action="action_cafe_branch"
+              sequence="10"/>
+
+    <menuitem id="menu_cafe_employees"
+              name="Hồ sơ Nhân viên"
+              parent="cafe_hr_base.menu_cafe_hr_root"
+              action="hr.open_view_employee_list_my"
+              sequence="15"/>
+</odoo>

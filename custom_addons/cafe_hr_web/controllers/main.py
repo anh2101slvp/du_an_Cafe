@@ -1,0 +1,262 @@
+# -*- coding: utf-8 -*-
+from urllib.parse import quote
+from odoo import http, fields
+from odoo.http import request
+from odoo.exceptions import ValidationError, UserError
+
+
+class CafeHrWebApp(http.Controller):
+
+    def _redirect_with_msg(self, path, msg=None, err=None):
+        params = []
+        if msg:
+            params.append(f"msg={quote(str(msg))}")
+        if err:
+            params.append(f"err={quote(str(err))}")
+        url = path + ('?' + '&'.join(params) if params else '')
+        return request.redirect(url)
+
+    def _base_values(self, active_tab, kwargs):
+        env = request.env
+        return {
+            'active_tab': active_tab,
+            'user_name': env.user.name,
+            'today': fields.Date.context_today(env.user),
+            'msg': kwargs.get('msg'),
+            'err': kwargs.get('err'),
+            'is_manager': env.user.has_group('hr.group_hr_user'),
+            'has_bridge': hasattr(env['hr.parttime.payslip'], 'action_fetch_shifts'),
+        }
+
+    # ==================== 1. TRANG TỔNG QUAN ====================
+    @http.route('/cafe-hr', type='http', auth='user', website=False)
+    def dashboard(self, **kwargs):
+        env = request.env
+        today = fields.Date.context_today(env.user)
+        vals = self._base_values('dashboard', kwargs)
+        vals.update({
+            'branch_count': env['hr.cafe.branch'].search_count([('active', '=', True)]),
+            'employee_count': env['hr.employee'].search_count([('active', '=', True)]),
+            'pending_avail_count': env['hr.parttime.availability'].search_count([('state', '=', 'submitted')]),
+            'today_shift_count': env['hr.parttime.shift'].search_count([
+                ('shift_date', '=', today), ('state', '!=', 'cancelled')
+            ]),
+            'total_net_salary': sum(env['hr.parttime.payslip'].search([]).mapped('net_salary')),
+            'today_shifts': env['hr.parttime.shift'].search(
+                [('shift_date', '=', today), ('state', '!=', 'cancelled')],
+                order='start_time asc'
+            ),
+            'pending_avails': env['hr.parttime.availability'].search(
+                [('state', '=', 'submitted')], order='register_date asc', limit=8
+            ),
+            'shift_type_labels': dict(env['hr.parttime.shift']._fields['shift_type'].selection),
+            'shift_state_labels': dict(env['hr.parttime.shift']._fields['state'].selection),
+            'slot_labels': dict(env['hr.parttime.availability']._fields['shift_slot'].selection),
+        })
+        return request.render('cafe_hr_web.page_dashboard', vals)
+
+    # ==================== 2. CHI NHÁNH & NHÂN VIÊN (TV1) ====================
+    @http.route('/cafe-hr/branches', type='http', auth='user', website=False)
+    def branches_page(self, **kwargs):
+        env = request.env
+        vals = self._base_values('branches', kwargs)
+        vals.update({
+            'branches': env['hr.cafe.branch'].search([], order='code asc'),
+            'employees': env['hr.employee'].search([('active', '=', True)], order='name asc'),
+            'pos_labels': dict(env['hr.employee']._fields['cafe_position'].selection),
+        })
+        return request.render('cafe_hr_web.page_branches', vals)
+
+    @http.route('/cafe-hr/branches/create', type='http', auth='user', methods=['POST'], website=False)
+    def branch_create(self, **post):
+        try:
+            request.env['hr.cafe.branch'].create({
+                'code': (post.get('code') or '').strip(),
+                'name': (post.get('name') or '').strip(),
+                'address': (post.get('address') or '').strip(),
+                'phone': (post.get('phone') or '').strip(),
+                'manager_id': int(post['manager_id']) if post.get('manager_id') else False,
+            })
+            return self._redirect_with_msg('/cafe-hr/branches', msg='Đã tạo chi nhánh mới thành công!')
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/branches', err=f'Không thể tạo chi nhánh: {e}')
+
+    @http.route('/cafe-hr/branches/delete/<int:rec_id>', type='http', auth='user', methods=['POST'], website=False)
+    def branch_delete(self, rec_id, **post):
+        try:
+            request.env['hr.cafe.branch'].browse(rec_id).unlink()
+            return self._redirect_with_msg('/cafe-hr/branches', msg='Đã xóa chi nhánh!')
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/branches', err=f'Không thể xóa: {e}')
+
+    @http.route('/cafe-hr/employees/update/<int:emp_id>', type='http', auth='user', methods=['POST'], website=False)
+    def employee_update(self, emp_id, **post):
+        try:
+            emp = request.env['hr.employee'].browse(emp_id)
+            emp.write({
+                'cafe_branch_id': int(post['cafe_branch_id']) if post.get('cafe_branch_id') else False,
+                'cafe_position': post.get('cafe_position') or 'waiter',
+                'hourly_wage': float(post.get('hourly_wage') or 0),
+            })
+            return self._redirect_with_msg('/cafe-hr/branches', msg=f'Đã cập nhật hồ sơ {emp.name}!')
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/branches', err=f'Lỗi cập nhật nhân viên: {e}')
+
+    # ==================== 3. ĐĂNG KÝ LỊCH RẢNH (TV2) ====================
+    @http.route('/cafe-hr/availability', type='http', auth='user', website=False)
+    def availability_page(self, **kwargs):
+        env = request.env
+        vals = self._base_values('availability', kwargs)
+        vals.update({
+            'records': env['hr.parttime.availability'].search([], order='register_date desc, id desc'),
+            'employees': env['hr.employee'].search([('active', '=', True)], order='name asc'),
+            'slot_labels': dict(env['hr.parttime.availability']._fields['shift_slot'].selection),
+            'state_labels': dict(env['hr.parttime.availability']._fields['state'].selection),
+        })
+        return request.render('cafe_hr_web.page_availability', vals)
+
+    @http.route('/cafe-hr/availability/create', type='http', auth='user', methods=['POST'], website=False)
+    def availability_create(self, **post):
+        try:
+            request.env['hr.parttime.availability'].create({
+                'employee_id': int(post['employee_id']),
+                'register_date': post['register_date'],
+                'shift_slot': post['shift_slot'],
+                'note': post.get('note') or '',
+            })
+            return self._redirect_with_msg('/cafe-hr/availability', msg='Đã tạo phiếu đăng ký lịch rảnh!')
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/availability', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/availability', err=str(e))
+
+    @http.route('/cafe-hr/availability/action/<int:rec_id>/<string:act>', type='http', auth='user', methods=['POST'], website=False)
+    def availability_action(self, rec_id, act, **post):
+        rec = request.env['hr.parttime.availability'].browse(rec_id)
+        try:
+            if act == 'submit':
+                rec.action_submit()
+            elif act == 'approve':
+                rec.action_approve()
+            elif act == 'reject':
+                rec.action_reject()
+            elif act == 'draft':
+                rec.action_reset_draft()
+            elif act == 'delete':
+                rec.unlink()
+            return self._redirect_with_msg('/cafe-hr/availability', msg='Đã cập nhật trạng thái lịch rảnh!')
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/availability', err=str(e))
+
+    # ==================== 4. XẾP CA LÀM VIỆC (TV3) ====================
+    @http.route('/cafe-hr/shifts', type='http', auth='user', website=False)
+    def shifts_page(self, **kwargs):
+        env = request.env
+        vals = self._base_values('shifts', kwargs)
+        vals.update({
+            'records': env['hr.parttime.shift'].search([], order='shift_date desc, start_time asc'),
+            'employees': env['hr.employee'].search([('active', '=', True)], order='name asc'),
+            'type_labels': dict(env['hr.parttime.shift']._fields['shift_type'].selection),
+            'state_labels': dict(env['hr.parttime.shift']._fields['state'].selection),
+        })
+        return request.render('cafe_hr_web.page_shifts', vals)
+
+    @http.route('/cafe-hr/shifts/create', type='http', auth='user', methods=['POST'], website=False)
+    def shift_create(self, **post):
+        defaults = {
+            'morning': (7.0, 12.0, 1.0),
+            'afternoon': (12.0, 17.0, 1.0),
+            'evening': (17.0, 22.5, 1.2),
+        }
+        shift_type = post.get('shift_type') or 'morning'
+        s_def, e_def, c_def = defaults.get(shift_type, (7.0, 12.0, 1.0))
+        try:
+            request.env['hr.parttime.shift'].create({
+                'employee_id': int(post['employee_id']),
+                'shift_date': post['shift_date'],
+                'shift_type': shift_type,
+                'start_time': float(post['start_time']) if post.get('start_time') else s_def,
+                'end_time': float(post['end_time']) if post.get('end_time') else e_def,
+                'shift_coefficient': float(post['shift_coefficient']) if post.get('shift_coefficient') else c_def,
+                'note': post.get('note') or '',
+            })
+            return self._redirect_with_msg('/cafe-hr/shifts', msg='Đã xếp ca làm việc mới!')
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=str(e))
+
+    @http.route('/cafe-hr/shifts/action/<int:rec_id>/<string:act>', type='http', auth='user', methods=['POST'], website=False)
+    def shift_action(self, rec_id, act, **post):
+        rec = request.env['hr.parttime.shift'].browse(rec_id)
+        try:
+            if act == 'confirm':
+                rec.action_confirm()
+            elif act == 'done':
+                rec.action_done()
+            elif act == 'cancel':
+                rec.action_cancel()
+            elif act == 'draft':
+                rec.action_reset_draft()
+            elif act == 'delete':
+                rec.unlink()
+            return self._redirect_with_msg('/cafe-hr/shifts', msg='Đã cập nhật ca làm việc!')
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/shifts', err=str(e))
+
+    # ==================== 5. PHIẾU LƯƠNG CA (TV4 + BRIDGE) ====================
+    @http.route('/cafe-hr/payslips', type='http', auth='user', website=False)
+    def payslips_page(self, **kwargs):
+        env = request.env
+        vals = self._base_values('payslips', kwargs)
+        vals.update({
+            'records': env['hr.parttime.payslip'].search([], order='date_end desc, id desc'),
+            'employees': env['hr.employee'].search([('active', '=', True)], order='name asc'),
+            'state_labels': dict(env['hr.parttime.payslip']._fields['state'].selection),
+        })
+        return request.render('cafe_hr_web.page_payslips', vals)
+
+    @http.route('/cafe-hr/payslips/create', type='http', auth='user', methods=['POST'], website=False)
+    def payslip_create(self, **post):
+        try:
+            emp = request.env['hr.employee'].browse(int(post['employee_id']))
+            rate = float(post['hourly_rate']) if post.get('hourly_rate') else (emp.hourly_wage or 25000.0)
+            request.env['hr.parttime.payslip'].create({
+                'employee_id': emp.id,
+                'date_start': post['date_start'],
+                'date_end': post['date_end'],
+                'total_hours': float(post.get('total_hours') or 0),
+                'hourly_rate': rate,
+                'shift_coefficient': float(post.get('shift_coefficient') or 1.0),
+                'bonus': float(post.get('bonus') or 0),
+                'deduction': float(post.get('deduction') or 0),
+                'note': post.get('note') or '',
+            })
+            return self._redirect_with_msg('/cafe-hr/payslips', msg='Đã tạo phiếu lương mới!')
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/payslips', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/payslips', err=str(e))
+
+    @http.route('/cafe-hr/payslips/action/<int:rec_id>/<string:act>', type='http', auth='user', methods=['POST'], website=False)
+    def payslip_action(self, rec_id, act, **post):
+        rec = request.env['hr.parttime.payslip'].browse(rec_id)
+        try:
+            if act == 'fetch' and hasattr(rec, 'action_fetch_shifts'):
+                rec.action_fetch_shifts()
+                return self._redirect_with_msg('/cafe-hr/payslips', msg='Đã tự động lấy dữ liệu ca làm đã hoàn thành!')
+            elif act == 'confirm':
+                rec.action_confirm()
+            elif act == 'paid':
+                rec.action_paid()
+            elif act == 'draft':
+                rec.action_reset_draft()
+            elif act == 'delete':
+                rec.unlink()
+            return self._redirect_with_msg('/cafe-hr/payslips', msg='Đã cập nhật phiếu lương!')
+        except (ValidationError, UserError) as e:
+            return self._redirect_with_msg('/cafe-hr/payslips', err=e.args[0])
+        except Exception as e:
+            return self._redirect_with_msg('/cafe-hr/payslips', err=str(e))
