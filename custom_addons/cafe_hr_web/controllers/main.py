@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import json
 from urllib.parse import quote
 from odoo import http, fields
@@ -56,7 +55,6 @@ class CafeHrWebApp(http.Controller):
         })
         return request.render('cafe_hr_web.page_dashboard', vals)
 
-    # ==================== 2. CHI NHÁNH & NHÂN VIÊN (TV1) ====================
     @http.route('/cafe-hr/branches', type='http', auth='user', website=False)
     def branches_page(self, **kwargs):
         env = request.env
@@ -103,7 +101,6 @@ class CafeHrWebApp(http.Controller):
         except Exception as e:
             return self._redirect_with_msg('/cafe-hr/branches', err=f'Lỗi cập nhật nhân viên: {e}')
 
-    # ==================== 3. ĐĂNG KÝ LỊCH RẢNH (TV2) ====================
     @http.route('/cafe-hr/availability', type='http', auth='user', website=False)
     def availability_page(self, **kwargs):
         env = request.env
@@ -149,7 +146,6 @@ class CafeHrWebApp(http.Controller):
         except Exception as e:
             return self._redirect_with_msg('/cafe-hr/availability', err=str(e))
 
-    # ==================== 4. XẾP CA LÀM VIỆC (TV3) ====================
     @http.route('/cafe-hr/shifts', type='http', auth='user', website=False)
     def shifts_page(self, **kwargs):
         env = request.env
@@ -267,7 +263,6 @@ class CafeHrWebApp(http.Controller):
         except Exception as e:
             return self._redirect_with_msg('/cafe-hr/shifts', err=str(e))
 
-    # ==================== 5. PHIẾU LƯƠNG CA (TV4 + BRIDGE) ====================
     @http.route('/cafe-hr/payslips', type='http', auth='user', website=False)
     def payslips_page(self, **kwargs):
         env = request.env

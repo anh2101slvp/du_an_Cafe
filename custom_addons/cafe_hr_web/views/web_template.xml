@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- LAYOUT CHUNG CHO TOÀN BỘ WEB APP -->
     <template id="app_layout" name="Cafe HR App Layout">
         <html>
             <head>
@@ -206,7 +205,6 @@
         </html>
     </template>
 
-    <!-- 1. TỔNG QUAN -->
     <template id="page_dashboard" name="Dashboard CafeHR">
         <t t-call="cafe_hr_web.app_layout">
             <div class="topbar">
@@ -261,7 +259,6 @@
         </t>
     </template>
 
-    <!-- 2. CHI NHÁNH & NHÂN VIÊN (TV1) -->
     <template id="page_branches" name="Chi nhánh &amp; Nhân viên">
         <t t-call="cafe_hr_web.app_layout">
             <div class="topbar">
@@ -343,7 +340,6 @@
         </t>
     </template>
 
-    <!-- 3. ĐĂNG KÝ LỊCH RẢNH (TV2) -->
     <template id="page_availability" name="Đăng ký Lịch rảnh">
         <t t-call="cafe_hr_web.app_layout">
             <div class="topbar">
@@ -417,7 +413,6 @@
         </t>
     </template>
 
-    <!-- 4. XẾP CA LÀM VIỆC (TV3) -->
     <template id="page_shifts" name="Xếp ca làm việc">
         <t t-call="cafe_hr_web.app_layout">
             <div class="topbar">
@@ -427,7 +422,6 @@
                 </div>
             </div>
 
-            <!-- XẾP CA NHANH TỪ LỊCH RẢNH ĐÃ DUYỆT -->
             <div class="card">
                 <h2>📋 Lịch rảnh đã duyệt — Xếp ca nhanh</h2>
                 <t t-if="approved_avails">
@@ -537,7 +531,6 @@
         </t>
     </template>
 
-    <!-- 5. PHIẾU LƯƠNG CA (TV4 + BRIDGE) -->
     <template id="page_payslips" name="Phiếu lương Ca">
         <t t-call="cafe_hr_web.app_layout">
             <div class="topbar">
@@ -711,7 +704,6 @@
         </t>
     </template>
 
-    <!-- Menu mở nhanh từ Odoo -->
     <record id="action_open_cafe_hr_web" model="ir.actions.act_url">
         <field name="name">Mở Web App CafeHR</field>
         <field name="url">/cafe-hr</field>

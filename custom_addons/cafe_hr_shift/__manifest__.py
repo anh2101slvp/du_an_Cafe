@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Xếp Ca làm việc & Chặn trùng ca',
     'version': '17.0.1.0.0',

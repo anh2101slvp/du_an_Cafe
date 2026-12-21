@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Chấm công & Tính lương Ca Part-time',
     'version': '17.0.1.0.0',

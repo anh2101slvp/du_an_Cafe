@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Web App Nhân sự Cà phê (/cafe-hr)',
     'version': '17.0.2.0.0',

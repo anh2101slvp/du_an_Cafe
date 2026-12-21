@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- 1. Tree View: Danh sách phiếu lương có dòng tổng cộng -->
     <record id="view_parttime_payslip_tree" model="ir.ui.view">
         <field name="name">hr.parttime.payslip.tree</field>
         <field name="model">hr.parttime.payslip</field>
@@ -24,7 +23,6 @@
         </field>
     </record>
 
-    <!-- 2. Form View: Chi tiết phiếu lương & Luồng thanh toán -->
     <record id="view_parttime_payslip_form" model="ir.ui.view">
         <field name="name">hr.parttime.payslip.form</field>
         <field name="model">hr.parttime.payslip</field>
@@ -78,7 +76,6 @@
         </field>
     </record>
 
-    <!-- 3. Search View: Tìm kiếm & Nhóm dữ liệu -->
     <record id="view_parttime_payslip_search" model="ir.ui.view">
         <field name="name">hr.parttime.payslip.search</field>
         <field name="model">hr.parttime.payslip</field>
@@ -98,7 +95,6 @@
         </field>
     </record>
 
-    <!-- 4. Action & Menu gắn vào Module gốc cafe_hr_base -->
     <record id="action_parttime_payslip" model="ir.actions.act_window">
         <field name="name">Phiếu lương Ca</field>
         <field name="res_model">hr.parttime.payslip</field>

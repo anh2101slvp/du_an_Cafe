@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import datetime, time
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
