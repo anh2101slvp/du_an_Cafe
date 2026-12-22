@@ -264,7 +264,6 @@
             <div class="topbar">
                 <div>
                     <h1>Chi nhánh &amp; Hồ sơ Nhân viên</h1>
-                    <div class="sub">Module Thành viên 1 — <code>cafe_hr_branch</code></div>
                 </div>
             </div>
 
@@ -345,7 +344,6 @@
             <div class="topbar">
                 <div>
                     <h1>Đăng ký Lịch rảnh Part-time</h1>
-                    <div class="sub">Module Thành viên 2 — <code>cafe_hr_availability</code></div>
                 </div>
             </div>
 
@@ -418,7 +416,6 @@
             <div class="topbar">
                 <div>
                     <h1>Xếp Ca làm việc</h1>
-                    <div class="sub">Module Thành viên 3 — <code>cafe_hr_shift</code> (tự động chặn xếp trùng ca)</div>
                 </div>
             </div>
 
@@ -536,7 +533,6 @@
             <div class="topbar">
                 <div>
                     <h1>Phiếu lương Ca Part-time</h1>
-                    <div class="sub">Module Thành viên 4 — <code>cafe_hr_payslip</code><t t-if="has_bridge"> + <code>cafe_hr_bridge</code></t></div>
                 </div>
             </div>
 
